@@ -1,0 +1,39 @@
+need more filters
+fix tab indention
+
+clear => standard
+urgent => delete
+School work
+Personal
+Projects
+Practice
+meetings
+-----------------------------------
+standard = grey = #665a4d
+school work = red = #791900
+personal = yellow = #edb03b
+projects = orange = #cd4502
+practice = blue = #041a69
+meetings = green = #466b1c
+
+text in boxes = light grey  = #cec0b2
+date title + arrows = grey = #665a4d
+
+notepad background = #665a4d
+notepad text color= #cec0b2
+date drop down menu = #665a4d
+header text = #665a4d
+undo button = #665a4d
+task buttons (edit, done, move, delete) = #cec0b2
+-----------------------
+input section = #665a4d
+add button = #cec0b2
+background = #1b1103
+--------------------------
+
+standard = grey = #665a4d
+school work = red = #791900
+personal = yellow = #c88b16
+projects = orange = #aa5201
+practice = blue = #001358
+meetings = green = #365611

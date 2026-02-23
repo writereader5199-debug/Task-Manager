@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="C:\Users\write\Downloads\Untitled70_20260219113956.png" type="image/png">
+    <title>Scheduling</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <style>
+        :root { 
+            --primary: #665a4d; 
+            --bg: #13120f; 
+            --text-main: #665a4d; 
+            --text-box: #cec0b2; 
+            --notepad-bg: #665a4d; 
+            --input-bg: #665a4d; 
+            --btn-accent: #cec0b2;
+            
+            /* Group Colors */
+            --color-standard: #665a4d;
+            --color-school:  #665a4d;
+            --color-personal: #665a4d;
+            --color-projects: #665a4d;
+            --color-practice:  #665a4d;
+            --color-meetings:  #665a4d;
+        }
+
+        * { font-family: 'EB Garamond', serif !important; box-sizing: border-box; }
+
+        body { 
+            background-color: var(--bg); 
+            color: var(--text-box); 
+            margin: 0; 
+            overflow-x: hidden;
+        }
+        
+        .app-wrapper { 
+            display: flex; 
+            height: 100vh; 
+        }
+
+        .task-container {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .task-width-limit { 
+            width: 100%; 
+            max-width: 650px; 
+        }
+
+        .notes-sidebar {
+            width: 25%;
+            min-width: 250px;
+            background: var(--notepad-bg);
+            border-left: 1px solid rgba(0,0,0,0.2);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .scratch-header-img { 
+            width: 100%; 
+            height: auto; 
+            margin-bottom: 1rem; 
+        }
+
+        #notesArea {
+            flex-grow: 1;
+            width: 100%;
+            border: none;
+            resize: none;
+            font-size: 0.9rem;
+            outline: none;
+            background: transparent;
+            color: #cec0b2; 
+            tab-size: 8;
+        }
+
+        /* Edit: Notepad placeholder color */
+        #notesArea::placeholder {
+            color: #9a8d7f;
+            opacity: 1; /* Ensures color displays correctly in all browsers */
+        }
+
+        .header-controls { 
+            display: flex; 
+            align-items: center; 
+            margin-bottom: 1.5rem; 
+            width: 100%; 
+        }
+        .left-nav { 
+            width: 25px; 
+            padding-right: 60px;
+            display: flex; 
+            justify-content: flex-start; 
+        }
+        .center-nav { 
+            flex: 2; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            text-align: center;
+        }
+        .right-nav { 
+            flex: 1; 
+            display: flex; 
+            justify-content: flex-end; 
+            align-items: center; 
+            gap: 15px; 
+        }
+
+        #currentDisplayDate { 
+            margin: 0; 
+            white-space: nowrap;
+            text-align: center;
+            font-size: 1.8rem;
+            color: var(--text-main);
+            text-transform: capitalize;
+        }
+
+        .nav-arrow {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 2.8rem;
+            color: var(--text-main);
+            line-height: 1;
+            transition: opacity 0.2s;
+            padding: 0 5px;
+        }
+        .nav-arrow:hover { 
+            opacity: 0.7; 
+        }
+
+        /* Calendar Styling */
+        #datePicker { 
+            padding: 8px; 
+            font-size: 0.9rem; 
+            cursor: pointer; 
+            border: 1px solid rgba(255,255,255,0.1); 
+            background: var(--text-main); 
+            color: #cec0b2;
+            outline: none;
+            color-scheme: dark; 
+        }
+
+        .input-section { 
+            background: var(--input-bg); 
+            padding: 1.2rem; 
+            margin-bottom: 2rem; 
+            display: flex; 
+            gap: 8px; 
+            align-items: center;
+        }
+
+        #titleInput { flex: 2; }
+        #timeInput { flex: 1; }
+
+        #titleInput, #timeInput, #groupInput { 
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(0,0,0,0.2);
+            color: #cec0b2;
+            padding: 8px;
+            min-width: 0; 
+        }
+
+        #groupInput option {
+            background-color: var(--color-standard);
+            color: #cec0b2;
+        }
+        #groupInput option:hover {
+            background-color: rgba(0,0,0,0.2);
+        }
+
+        #titleInput::placeholder, #timeInput::placeholder {
+            color: rgba(206, 192, 178, 0.6);
+        }
+
+        #taskList { width: 100%; min-height: 50px; }
+
+        .task-card { 
+            margin-bottom: 10px; 
+            padding: 15px; 
+            border: 1px solid rgba(255,255,255,0.05); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            gap: 15px;
+            color: var(--text-box) !important;
+            cursor: grab;
+        }
+        .task-card:active { 
+            cursor: grabbing; 
+        }
+
+        .task-card.done { 
+            border-left: 8px solid !important; 
+            opacity: 0.5; 
+        }
+        .task-card.done .task-text { 
+            text-decoration: line-through; 
+        }
+        .task-time { 
+            font-size: 0.85rem; 
+            opacity: 0.9; 
+            font-style: italic; 
+            color: var(--text-box); 
+        }
+
+        .edit-input, .edit-select { 
+            width: 100%; 
+            margin-bottom: 5px; 
+            padding: 4px; 
+            font-size: 0.9rem; 
+            border: 1px solid #cbd5e1; 
+        }
+
+        .action-group { 
+            display: flex; 
+            gap: 5px; 
+            align-items: center; 
+            flex-wrap: wrap; 
+            justify-content: flex-end;
+        }
+
+        .btn-action {
+            padding: 6px 10px;
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            background: var(--btn-accent);
+            color: #1b1103;
+            white-space: nowrap;
+        }
+
+        .btn-action:hover { 
+            background: rgba(255,255,255,0.1); 
+            color: #cec0b2; 
+        }
+
+        .undo-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: var(--text-main);
+            border: none;
+            color: #cec0b2;
+            padding: 8px 18px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 999;
+        }
+        .undo-btn:disabled { 
+            opacity: 0.3; 
+            cursor: default; 
+        }
+
+        .colorize-image { 
+            filter: invert(89%) sepia(7%) saturate(524%) hue-rotate(349deg) brightness(86%) contrast(94%); 
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <div class="task-container">
+        <div class="task-width-limit">
+            <div class="header-controls">
+                <div class="left-nav"><button class="nav-arrow" onclick="navDate(-1)">&#8249;</button></div>
+                <div class="center-nav"><h2 id="currentDisplayDate">Today</h2></div>
+                <div class="right-nav">
+                    <button class="nav-arrow" onclick="navDate(1)">&#8250;</button>
+                    <input type="date" id="datePicker" onchange="calendarChange(this.value)">
+                </div>
+            </div>
+            
+            <div class="input-section" id="entryControls">
+                <input type="text" id="titleInput" placeholder=" Task description...">
+                <input type="text" id="timeInput" placeholder=" Time">
+                <select id="groupInput">
+                    <option value="standard">Standard</option>
+                    <option value="school">School Work</option>
+                    <option value="personal">Personal</option>
+                    <option value="projects">Projects</option>
+                    <option value="practice">Practice</option>
+                    <option value="meetings">Meetings</option>
+                </select>
+                <button onclick="addNewTask()" style="background:var(--btn-accent); color:#1b1103; border:none; padding:8px; cursor:pointer; font-weight:bold;">Add</button>
+            </div>
+
+            <div id="taskList"></div>
+        </div>
+    </div>
+
+    <button id="undoBtn" class="undo-btn" onclick="undoLastAction()" disabled>Undo</button>
+
+    <aside class="notes-sidebar">
+        <div class="colorize-image">
+            <img src="C:\Users\write\Downloads\Untitled69_20260218234519.png" alt="Header" class="scratch-header-img">
+        </div>
+        <textarea id="notesArea" placeholder="Take some notes!" oninput="saveNotes()"></textarea>
+    </aside>
+</div>
+
+<script>
+    let db = JSON.parse(localStorage.getItem('taskDB')) || {};
+    let dbHistory = []; 
+
+    const groups = ["standard", "school", "personal", "projects", "practice", "meetings"];
+    const groupLabels = ["Standard", "School Work", "Personal", "Projects", "Practice", "Meetings"];
+    
+    const groupColors = {
+        "standard": "var(--color-standard)",
+        "school": "var(--color-school)",
+        "personal": "var(--color-personal)",
+        "projects": "var(--color-projects)",
+        "practice": "var(--color-practice)",
+        "meetings": "var(--color-meetings)"
+    };
+
+    function getFormattedDate(d) {
+        return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+
+    function isoToAppFormat(isoStr) {
+        const parts = isoStr.split('-');
+        return `${parts[1]}/${parts[2]}/${parts[0]}`;
+    }
+
+    function appToIsoFormat(appStr) {
+        const parts = appStr.split('/');
+        return `${parts[2]}-${parts[0]}-${parts[1]}`;
+    }
+
+    const todayDateObj = new Date();
+    const today = getFormattedDate(todayDateObj);
+    let activeDate = today;
+
+    document.getElementById('notesArea').addEventListener('keydown', function(e) {
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            const start = this.selectionStart;
+            const end = this.selectionEnd;
+            const tabSpaces = "        "; 
+            this.value = this.value.substring(0, start) + tabSpaces + this.value.substring(end);
+            this.selectionStart = this.selectionEnd = start + 8;
+        }
+    });
+
+    Sortable.create(document.getElementById('taskList'), {
+        animation: 150,
+        ghostClass: 'sortable-ghost',
+        onEnd: function() {
+            saveHistory();
+            const newOrder = [];
+            const cards = document.querySelectorAll('.task-card');
+            cards.forEach(card => {
+                const originalIndex = parseInt(card.getAttribute('data-id'));
+                newOrder.push(db[activeDate][originalIndex]);
+            });
+            db[activeDate] = newOrder;
+            saveToDisk(false);
+            renderTasks();
+        }
+    });
+
+    function init() {
+        document.getElementById('notesArea').value = localStorage.getItem('userNotes') || '';
+        if (!db[today]) db[today] = [];
+        updateCalendarPicker();
+        renderTasks();
+    }
+
+    function saveNotes() { localStorage.setItem('userNotes', document.getElementById('notesArea').value); }
+    function saveHistory() {
+        dbHistory.push(JSON.stringify(db));
+        if (dbHistory.length > 20) dbHistory.shift();
+        document.getElementById('undoBtn').disabled = false;
+    }
+
+    function undoLastAction() {
+        if (dbHistory.length > 0) {
+            db = JSON.parse(dbHistory.pop());
+            saveToDisk(false);
+            updateCalendarPicker();
+            renderTasks();
+        }
+        if (dbHistory.length === 0) document.getElementById('undoBtn').disabled = true;
+    }
+
+    function navDate(offset) {
+        const parts = activeDate.split('/');
+        const current = new Date(parts[2], parts[0]-1, parts[1]);
+        current.setDate(current.getDate() + offset);
+        activeDate = getFormattedDate(current);
+        if(!db[activeDate]) db[activeDate] = [];
+        updateCalendarPicker();
+        renderTasks();
+    }
+
+    function calendarChange(val) {
+        if(!val) return;
+        activeDate = isoToAppFormat(val);
+        if(!db[activeDate]) db[activeDate] = [];
+        renderTasks();
+    }
+
+    function updateCalendarPicker() {
+        document.getElementById('datePicker').value = appToIsoFormat(activeDate);
+    }
+
+    function renderTasks() {
+        const list = document.getElementById('taskList');
+        list.innerHTML = '';
+        
+        if (activeDate === today) {
+            document.getElementById('currentDisplayDate').innerText = "Today";
+        } else {
+            const parts = activeDate.split('/');
+            const dateObj = new Date(parts[2], parts[0]-1, parts[1]);
+            const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
+            document.getElementById('currentDisplayDate').innerText = dayName;
+        }
+
+        updateCalendarPicker();
+
+        if (!db[activeDate]) return;
+
+        db[activeDate].forEach((task, index) => {
+            const card = document.createElement('div');
+            card.className = `task-card ${task.completed ? 'done' : ''}`;
+            card.setAttribute('data-id', index);
+            card.style.backgroundColor = groupColors[task.group] || 'white';
+
+            let groupOptions = "";
+            groups.forEach((g, i) => {
+                groupOptions += `<option value="${g}" ${task.group === g ? 'selected' : ''}>${groupLabels[i]}</option>`;
+            });
+
+            card.innerHTML = `
+                <div style="flex-grow: 1;" id="display-${index}">
+                    <span class="task-text"><strong>${task.title}</strong></span>
+                    <br>
+                    <span class="task-time">${task.time || 'no limit'}</span>
+                </div>
+                <div style="flex-grow: 1; display: none;" id="edit-${index}">
+                    <input type="text" id="editTitle-${index}" class="edit-input" value="${task.title}">
+                    <input type="text" id="editTime-${index}" class="edit-input" value="${task.time}">
+                    <select id="editGroup-${index}" class="edit-select">${groupOptions}</select>
+                </div>
+                <div class="action-group">
+                    <button class="btn-action" id="editBtn-${index}" onclick="event.stopPropagation(); enableEdit(${index})">Edit</button>
+                    <button class="btn-action" id="saveBtn-${index}" style="display:none;" onclick="event.stopPropagation(); saveEdit(${index})">Save</button>
+                    <button class="btn-action" onclick="event.stopPropagation(); toggleTask(${index})">Done</button>
+                    <button class="btn-action" onclick="event.stopPropagation(); handleMoveRequest(${index})">Move</button>
+                    <button class="btn-action btn-delete" onclick="event.stopPropagation(); deleteTask(${index})">Delete</button>
+                </div>`;
+            list.appendChild(card);
+        });
+    }
+
+    function enableEdit(index) {
+        document.getElementById(`display-${index}`).style.display = 'none';
+        document.getElementById(`edit-${index}`).style.display = 'block';
+        document.getElementById(`editBtn-${index}`).style.display = 'none';
+        document.getElementById(`saveBtn-${index}`).style.display = 'inline-block';
+    }
+
+    function saveEdit(index) {
+        saveHistory();
+        db[activeDate][index].title = document.getElementById(`editTitle-${index}`).value;
+        db[activeDate][index].time = document.getElementById(`editTime-${index}`).value;
+        db[activeDate][index].group = document.getElementById(`editGroup-${index}`).value;
+        saveToDisk(false);
+        renderTasks();
+    }
+
+    function handleMoveRequest(index) {
+        const choice = prompt("Type 'next' for tomorrow, or enter a date (MM/DD/YYYY):", "next");
+        if (!choice) return;
+        if (choice.toLowerCase() === 'next') {
+            moveToNextDay(index);
+        } else {
+            const dateRegex = /^\d{2}\/\d{2}\/\d{4}$/;
+            if (dateRegex.test(choice)) {
+                rescheduleTask(index, choice);
+            } else {
+                alert("Invalid format. Please use MM/DD/YYYY.");
+            }
+        }
+    }
+
+    function rescheduleTask(index, targetDate) {
+        saveHistory();
+        const task = db[activeDate][index];
+        if (!db[targetDate]) db[targetDate] = [];
+        db[targetDate].push({ ...task, completed: false });
+        db[activeDate].splice(index, 1);
+        saveToDisk(false);
+        renderTasks();
+    }
+
+    function moveToNextDay(i) {
+        saveHistory();
+        const task = db[activeDate][i];
+        const dParts = activeDate.split('/');
+        const next = new Date(dParts[2], dParts[0]-1, dParts[1]);
+        next.setDate(next.getDate() + 1);
+        const nextStr = getFormattedDate(next);
+        if (!db[nextStr]) db[nextStr] = [];
+        db[nextStr].push({...task, completed: false});
+        db[activeDate].splice(i, 1);
+        saveToDisk(false);
+        renderTasks();
+    }
+
+    function addNewTask() {
+        const t = document.getElementById('titleInput');
+        const tm = document.getElementById('timeInput');
+        if (!t.value) return;
+        saveHistory();
+        if (!db[activeDate]) db[activeDate] = [];
+        db[activeDate].push({ 
+            title: t.value, 
+            time: tm.value, 
+            group: document.getElementById('groupInput').value, 
+            completed: false 
+        });
+        t.value = ''; tm.value = '';
+        saveAndRefresh();
+    }
+
+    function toggleTask(i) { saveHistory(); db[activeDate][i].completed = !db[activeDate][i].completed; saveAndRefresh(); }
+    function deleteTask(i) { saveHistory(); db[activeDate].splice(i, 1); saveAndRefresh(); }
+
+    function saveToDisk(hist = true) { if(hist) saveHistory(); localStorage.setItem('taskDB', JSON.stringify(db)); }
+    function saveAndRefresh() { localStorage.setItem('taskDB', JSON.stringify(db)); renderTasks(); }
+
+    init();
+</script>
+</body>
+</html>
